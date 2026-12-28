@@ -1,3 +1,4 @@
+import type { FeePricing } from '../types';
 // ============================================================================
 // Checkout / money-path types. The session shapes mirror @inkress/admin-sdk's
 // checkout-sessions so the two SDKs describe the same payment objects.
@@ -119,6 +120,8 @@ export interface CreateCheckoutSessionResponseData {
   transaction_type: string | null;
   three_d_secure: any | null;
   is_subscription: boolean;
+  /** Live-pricing fee breakdown; absent otherwise. */
+  pricing?: FeePricing;
 }
 
 /** Response from fetching an existing checkout session. */
@@ -137,6 +140,8 @@ export interface CheckoutSession {
   created_at: string;
   completed_at: string | null;
   payment_initiated_at: string | null;
+  /** Live-pricing fee breakdown; absent otherwise. */
+  pricing?: FeePricing;
 }
 
 export interface DeleteCheckoutSessionResponseData {
