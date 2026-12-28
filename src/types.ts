@@ -699,13 +699,10 @@ export interface FeePricing {
   customer_total: string;
   merchant_net: string;
   /** Sum of the lines the customer pays. */
-  customer_fees?: string;
+  customer_fees: string;
   /** Sum of the lines the merchant pays. */
-  merchant_fees?: string;
+  merchant_fees: string;
   by_party: Partial<Record<FeePricingLine['party'], string>>;
-  /** Fee lines on a stored sale. */
-  lines?: FeePricingLine[];
-  /** Fee lines on a fee quote. */
-  fees?: FeePricingLine[];
+  fees: FeePricingLine[];
   conditional_fees: ConditionalFee[];
 }
