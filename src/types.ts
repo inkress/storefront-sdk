@@ -197,6 +197,8 @@ export interface Order {
   merchant: Merchant;
   created_at: string;
   updated_at: string;
+  /** Live-pricing fee breakdown; absent otherwise. */
+  pricing?: FeePricing;
 }
 
 export interface Address {
@@ -666,4 +668,41 @@ export interface FacetBucket {
 export interface ProductFacetsOptions {
   /** One or more whitelisted group-by fields (see {@link PRODUCT_GROUP_BY_FIELDS}). */
   groupBy: ProductGroupByField | ProductGroupByField[];
+}
+
+/** Who pays a fee line. */
+export type FeePayer = 'customer' | 'merchant';
+
+/** One fee of a live-priced sale. Amounts are decimal strings. */
+export interface FeePricingLine {
+  label: string;
+  party: 'inkress' | 'organisation' | 'partner' | 'processor';
+  payer: FeePayer;
+  amount: string;
+  percent?: string | null;
+  flat_amount?: string | null;
+  flat_currency?: string | null;
+}
+
+/** A card-dependent fee that may be added at the card step. */
+export interface ConditionalFee {
+  label: string;
+  [key: string]: unknown;
+}
+
+/**
+ * The fee breakdown from Inkress pricing. Present only for merchants on live pricing; otherwise
+ * read the flat fee fields.
+ */
+export interface FeePricing {
+  mode: 'live' | 'shadow';
+  customer_total: string;
+  merchant_net: string;
+  /** Sum of the lines the customer pays. */
+  customer_fees: string;
+  /** Sum of the lines the merchant pays. */
+  merchant_fees: string;
+  by_party: Partial<Record<FeePricingLine['party'], string>>;
+  fees: FeePricingLine[];
+  conditional_fees: ConditionalFee[];
 }

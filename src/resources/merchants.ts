@@ -1,3 +1,4 @@
+import type { FeePricing } from '../types';
 import type { HttpClient } from '../client';
 import type {
   ApiResponse,
@@ -6,14 +7,57 @@ import type {
 } from '../types';
 
 export interface PublicMerchantFees {
-  currency_code: string;
-  subtotal: number;
-  fees: {
-    platform_fee: number;
-    payment_processing_fee: number;
-    total_fees: number;
-  };
+  sub_total: number;
+  discount_total: number;
+  discount_code?: string | null;
+  discount?: number;
+  shipping_total: number;
+  shipping_fee?: number;
+  tax_total: number;
+  tax?: number;
+  before_tax_fee_total?: number;
+  after_tax_fee_total?: number;
+
+  /** Party totals */
+  customer_total: number;
+  platform_total: number;
+  provider_total: number;
+  merchant_total: number;
+
+  /** Same values under their older names */
   total: number;
+  transaction_total?: number;
+  provider_fee: number;
+  platform_fee: number;
+
+  /** Legacy fee ids and mappings; empty on live pricing. */
+  fee_ids?: number[];
+  fee_mappings?: Array<Record<string, unknown>>;
+
+  /** Currency code */
+  currency: string;
+
+  /** @deprecated Not returned by the API: read `sub_total`. */
+  subtotal?: number;
+  /** @deprecated Not returned by the API: read `platform_fee` and `provider_fee`. */
+  fees?: { platform_fee: number; payment_processing_fee: number; total_fees: number };
+
+  /** Inkress pricing breakdown, when the merchant is priced by it. */
+  pricing?: FeePricing;
+
+  /** @deprecated Not returned by the API. */
+  pre_tax_fee_total?: number;
+  /** @deprecated Not returned by the API. */
+  post_tax_fee_total?: number;
+  /** @deprecated Not returned by the API. */
+  merchant?: {
+    username: string;
+    name: string;
+    email: string;
+    phone?: string;
+    logo?: string;
+    theme_colour?: string;
+  };
 }
 
 export interface PublicMerchantTokens {
@@ -37,6 +81,21 @@ export interface PaymentMethod {
 /**
  * Merchants resource for accessing public merchant information
  */
+/** What to quote fees on. Without `total` and `currency_code` there is nothing to price. */
+export interface MerchantFeesParams {
+  total: number;
+  currency_code: string;
+  fulfillment_total?: number;
+  method_id?: number;
+  discount_code?: string;
+  billing_plan_id?: string;
+  /** What is being sold, so pricing rules for that source apply */
+  payment_link_id?: string | number;
+  booking_id?: string | number;
+  cart_id?: string | number;
+  kind?: string;
+}
+
 export class MerchantsResource {
   constructor(private client: HttpClient) {}
 
@@ -57,8 +116,11 @@ export class MerchantsResource {
   /**
    * Get merchant fee calculation
    */
-  async getFees(merchantUsername: string): Promise<ApiResponse<PublicMerchantFees>> {
-    return this.client.get<PublicMerchantFees>(`/public/m/${merchantUsername}/fees`);
+  async getFees(
+    merchantUsername: string,
+    params?: MerchantFeesParams
+  ): Promise<ApiResponse<PublicMerchantFees>> {
+    return this.client.get<PublicMerchantFees>(`/public/m/${merchantUsername}/fees`, params);
   }
 
   /**

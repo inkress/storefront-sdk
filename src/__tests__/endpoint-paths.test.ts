@@ -9,6 +9,7 @@ import { HttpClient } from '../client';
 import { AuthResource } from '../resources/auth';
 import { FilesResource } from '../resources/files';
 import { GenericsResource } from '../resources/generics';
+import { MerchantsResource } from '../resources/merchants';
 import { WishlistResource } from '../resources/wishlist';
 import { StorageManager } from '../storage';
 import { EventEmitter } from '../events';
@@ -64,6 +65,17 @@ describe('AuthResource endpoint paths', () => {
 
     fetchMock.mockResponseOnce('', { status: 401 });
     await expect(new AuthResource(client).validateToken()).resolves.toBe(false);
+  });
+});
+
+describe('MerchantsResource fee quote', () => {
+  it('getFees() sends the amount, currency and source to /public/m/:m/fees', async () => {
+    fetchMock.mockResponseOnce(okItem({ customer_total: 1050 }));
+    await new MerchantsResource(client).getFees('acme', { total: 1000, currency_code: 'JMD', payment_link_id: 7 });
+    expect(lastUrl()).toContain('/api/v1/public/m/acme/fees?');
+    expect(lastUrl()).toContain('total=1000');
+    expect(lastUrl()).toContain('currency_code=JMD');
+    expect(lastUrl()).toContain('payment_link_id=7');
   });
 });
 
