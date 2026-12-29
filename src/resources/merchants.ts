@@ -18,17 +18,18 @@ export interface PublicMerchantFees {
   before_tax_fee_total?: number;
   after_tax_fee_total?: number;
 
-  /** Party totals */
+  /** Party totals. platform/provider/merchant totals are not returned to anonymous callers on live pricing (merchant/staff only). */
   customer_total: number;
-  platform_total: number;
-  provider_total: number;
-  merchant_total: number;
+  platform_total?: number;
+  provider_total?: number;
+  merchant_total?: number;
 
   /** Same values under their older names */
   total: number;
   transaction_total?: number;
-  provider_fee: number;
-  platform_fee: number;
+  /** Not returned to anonymous callers on live pricing. */
+  provider_fee?: number;
+  platform_fee?: number;
 
   /** Legacy fee ids and mappings; empty on live pricing. */
   fee_ids?: number[];

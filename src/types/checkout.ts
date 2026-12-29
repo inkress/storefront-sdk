@@ -53,9 +53,9 @@ export interface CheckoutSessionFees {
   discount_total: number;
   fee_ids: number[];
   fee_mappings: CheckoutSessionFeeMapping[];
-  merchant_total: number;
-  platform_total: number;
-  provider_total: number;
+  merchant_total?: number;
+  platform_total?: number;
+  provider_total?: number;
   shipping_total: number;
   sub_total: number;
   tax_total: number;
@@ -64,9 +64,9 @@ export interface CheckoutSessionFees {
 export interface CheckoutSessionTotals {
   sub_total: number;
   customer_total: number;
-  merchant_total: number;
-  platform_total: number;
-  provider_total: number;
+  merchant_total?: number;
+  platform_total?: number;
+  provider_total?: number;
   shipping_total: number;
   tax_total: number;
   discount_total: number;
