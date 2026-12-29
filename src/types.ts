@@ -670,39 +670,42 @@ export interface ProductFacetsOptions {
   groupBy: ProductGroupByField | ProductGroupByField[];
 }
 
-/** Who pays a fee line. */
-export type FeePayer = 'customer' | 'merchant';
-
-/** One fee of a live-priced sale. Amounts are decimal strings. */
+/** A customer-paid fee line as a buyer sees it. Amounts are decimal strings. */
 export interface FeePricingLine {
   label: string;
-  party: 'inkress' | 'organisation' | 'partner' | 'processor';
-  payer: FeePayer;
   amount: string;
   percent?: string | null;
   flat_amount?: string | null;
   flat_currency?: string | null;
 }
 
-/** A card-dependent fee that may be added at the card step. */
+/** When a card-dependent fee applies. */
+export interface ConditionalFeeConditions {
+  card_country?: 'foreign' | 'domestic' | string[];
+  card_entry_mode?: string[];
+}
+
+/** A customer-paid fee that may be added at the card step, as a buyer sees it. */
 export interface ConditionalFee {
   label: string;
-  [key: string]: unknown;
+  percent?: string | null;
+  flat_amount?: string | null;
+  flat_currency?: string | null;
+  conditions: ConditionalFeeConditions;
+  /** Display text, e.g. "Foreign card fee: 1.5%". */
+  text: string;
 }
 
 /**
- * The fee breakdown from Inkress pricing. Present only for merchants on live pricing; otherwise
- * read the flat fee fields.
+ * The buyer view of the Inkress pricing breakdown: what shoppers and public callers get. Only
+ * customer-paid lines, no merchant net and no party split. Present only for merchants on live
+ * pricing; otherwise read the flat fee fields.
  */
 export interface FeePricing {
   mode: 'live' | 'shadow';
   customer_total: string;
-  merchant_net: string;
   /** Sum of the lines the customer pays. */
   customer_fees: string;
-  /** Sum of the lines the merchant pays. */
-  merchant_fees: string;
-  by_party: Partial<Record<FeePricingLine['party'], string>>;
   fees: FeePricingLine[];
   conditional_fees: ConditionalFee[];
 }
